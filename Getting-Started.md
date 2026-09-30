@@ -1,0 +1,108 @@
+**English** · [中文](快速开始)
+
+This page takes you from nothing to a first video. It assumes you already use a coding agent (Claude Code or Codex). The complete install notes are in the [README](https://github.com/ZLHad/OpenVideoHarness/blob/main/README.md#install-and-update).
+
+## 1. What you need
+
+| Needs | For | Required? |
+|---|---|---|
+| macOS or Linux, git | the basics | yes |
+| Node.js ≥ 22, Google Chrome (or Chromium) | rendering in a headless browser | yes |
+| FFmpeg | encoding, mixing, checks | yes |
+| Python 3 + [uv](https://github.com/astral-sh/uv) | sound tools, Manim, contact sheets; dependencies are fetched per command, nothing global | recommended |
+| Apple Silicon | local Qwen3-TTS voiceover | only for local voice |
+| LaTeX | equations in Manim | only for math explainers |
+
+Rendering costs nothing. Cloud voices and generative video charge on their own terms; see the [FAQ](FAQ).
+
+## 2. Install
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ZLHad/OpenVideoHarness/main/install.sh | bash
+```
+
+This clones the repo into `~/OpenVideoHarness`, installs the bundled hand-drawn engine and the style swatch renderer, fetches about 30 read-only reference repos, registers the `open-video-harness` skill for Claude Code (`~/.claude/skills`) and Codex (`~/.agents/skills`), creates `LOCAL.md` and finally runs `bin/vh doctor`.
+
+Options: `--dir <path>` installs elsewhere, `--no-refs` skips the reference repos (run `references/fetch.sh` later), `--no-skill` skips the skill, `--skill claude|codex|all` chooses where to register it.
+
+By hand:
+
+```bash
+git clone https://github.com/ZLHad/OpenVideoHarness.git && cd OpenVideoHarness
+bin/vh setup            # engine deps, reference repos, swatch renderer, a render smoke test
+bin/vh install-skill    # optional: register the skill
+```
+
+Restart Claude Code or Codex after registering the skill. From then on, asking for a video in any folder leads the agent to the harness.
+
+To update later: `git pull` in the repo, then `references/fetch.sh`.
+
+## 3. Check your setup
+
+`bin/vh doctor` prints one line per item: ✓ fine, ✗ required and missing, ! optional or worth a look. It checks Node, FFmpeg, Chrome (with a real headless WebGL probe), Python, uv, LaTeX, git, the engine's dependencies, the reference repos, `LOCAL.md`, and whether `AGENTS.md` still matches `CLAUDE.md`. If something repo-local is missing, `bin/vh setup` installs it.
+
+`LOCAL.md` is never committed. It tells the agent about your machine: hardware, installed tools and engines, render speed, which API keys you have (**variable names only, never values**), where your papers or assets live, your default effort level and your preferences. You can paste the `doctor` output into it. The template is [LOCAL.example.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/LOCAL.example.md).
+
+## 4. Your first video in three commands
+
+```bash
+# 1. install (ends with bin/vh doctor)
+curl -fsSL https://raw.githubusercontent.com/ZLHad/OpenVideoHarness/main/install.sh | bash
+# 2. open your agent in the repo
+cd ~/OpenVideoHarness && claude        # or: codex
+```
+
+3. Say what you want, in one sentence:
+
+```text
+Make a 30-second vertical science short: why does a low-orbit satellite's signal change pitch? English voiceover, English and Chinese subtitles.
+```
+
+Say **what it's about, who it's for and where it will be posted**. The agent fills in the rest from the video type's defaults and asks at most three questions that change the result. More example requests: [README](https://github.com/ZLHad/OpenVideoHarness/blob/main/README.md#how-to-ask-for-a-video).
+
+You can also scaffold first with `bin/vh new short my-first-video` (list the types with `bin/vh types`), then open the agent and say what the video is about.
+
+## 5. What happens at the three gates
+
+At each gate the agent posts a short review package in the chat and **stops until you answer**. Your notes are logged in the project's `REVIEW.md`.
+
+| Gate | You get | You answer |
+|---|---|---|
+| ① Outline | What the video is, who it's for, length, aspect ratio, sound; a 3–7 part outline; 2–3 contrasting styles with their swatches; the engine and why; any paid API or model download, with a cost estimate; at most 3 questions | approve, revise, or start over; pick or mix styles |
+| ② Storyboard | A shot table (time, picture, events, reads, transitions); `out/check/storyboard.png` with one keyframe per shot; the 2 shots it's least sure of; optionally a full-length grey-box animatic | approve, revise, or start over |
+| ③ First draft | `out/draft.mp4` and a contact sheet; which checklist items failed and how they were fixed; the latest review scores; the 2–3 things it likes least, with times and fixes; the source of every number on screen | approve (it renders the final), or send notes |
+
+Notes work best with a time and a reason: "0:12–0:15, too much text to read". If all you can say is "it doesn't feel right", say that. The agent renders 2–3 variants of one 10–20 s segment (look-dev) and you pick a direction.
+
+With effort `quick` there are no gates: it renders straight away and asks at most one question. With `studio`, gate ① also shows rendered samples of the candidate styles and gate ② a full-length animatic. See [How It Works](How-It-Works#effort).
+
+## 6. Where things land
+
+Each video is a folder under `projects/` (ignored by git), created by `bin/vh new <type> <slug>`:
+
+```text
+projects/2026-09-30-leo-doppler/
+├── BRIEF.md  STYLE.md  STORYBOARD.md  REVIEW.md  NOTES.md  LESSONS.md  TASTE_CHECKLIST.md
+├── audio/        script, voiceover, timelines, captions, music, beat map, SFX events, mix
+├── assets/       images, fonts, icons (with source and license)
+├── out/check/    contact sheets, strips, crops, storyboard.png
+└── out/          draft and final MP4s
+```
+
+The engine files sit in the same folder: a copy of ClaudeAnimationBase for hand-drawn and MV projects, a HyperFrames scaffold for shorts, promos, data stories and memes. For Manim projects, `bin/vh new` prints the `uv` commands to set it up. With `--style <preset>` you also get `STYLE_PRESET.md` and `style.tokens.json`.
+
+You end up with an MP4 (optionally with switchable Chinese and English subtitle tracks), a project you can re-render after a one-line change, and every file from the process.
+
+## Platform notes
+
+**macOS** is where the harness was built and tested, on Apple Silicon. Local Qwen3-TTS needs Apple Silicon, and the `say` voices exist only on macOS. CI also runs `bin/vh` under the system `/bin/bash` 3.2 that Macs ship with.
+
+**Linux** is covered by CI (Ubuntu) and by a round of fixes made while setting up an Ubuntu 24.04 machine. Those fixes are on `main` but not yet in a tagged release, so run `git pull` if you installed earlier. Install Chromium with your package manager or `npx playwright install chromium`, or point `CHROME_PATH` at a browser. Without a GPU, `bin/vh doctor` tells you whether software WebGL works; if it does, render with `--soft-gl` (`bin/vh setup` retries its smoke test that way). For voice, local Qwen3-TTS and `say` are not available: use `edge` (free, unofficial) or a cloud provider, see [Sound and Voice](Sound-and-Voice).
+
+Windows isn't covered: the requirements list macOS or Linux.
+
+## Next
+
+- [How It Works](How-It-Works): the pipeline and the checks behind the gates
+- [Video Types](Video-Types): which type fits your idea
+- [Troubleshooting](Troubleshooting): when `doctor` or a render complains

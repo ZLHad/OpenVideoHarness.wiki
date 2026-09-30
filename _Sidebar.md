@@ -1,0 +1,31 @@
+**English**
+
+- [Home](Home)
+- [Getting Started](Getting-Started)
+- [How It Works](How-It-Works)
+- [Video Types](Video-Types)
+- [Style Library](Style-Library)
+- [Sound and Voice](Sound-and-Voice)
+- [Showcase](Showcase)
+- [Roadmap](Roadmap)
+- [Project Status](Project-Status)
+- [FAQ](FAQ)
+- [Troubleshooting](Troubleshooting)
+- [Contributing](Contributing)
+- [Glossary](Glossary)
+
+**中文**
+
+- [首页](Home#中文)
+- [快速开始](快速开始)
+- [工作原理](工作原理)
+- [视频类型](视频类型)
+- [风格库](风格库)
+- [声音与配音](声音与配音)
+- [样片](样片)
+- [路线图](路线图)
+- [项目状态](项目状态)
+- [常见问题](常见问题)
+- [排错](排错)
+- [参与贡献](参与贡献)
+- [术语表](术语表)
