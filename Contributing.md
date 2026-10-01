@@ -4,7 +4,7 @@ Thanks for helping. [CONTRIBUTING.md](https://github.com/ZLHad/OpenVideoHarness/
 
 ## Two kinds of contribution
 
-- **Using the harness**, that is, making videos. Your projects live in `projects/` and are never committed. What you can give back: a finished film for `showcase/`, a breakdown for `cases/`, a general lesson for `playbook/` or a type doc's checks.
+- **Using the harness**, that is, making videos. Your projects live in `projects/` and are never committed. What you can give back: a finished film for `showcase/`, a breakdown for `cases/`, a shot recipe for `recipes/`, a general lesson for `playbook/` or a type doc's checks.
 - **Changing the harness**: `bin/vh`, `tools/`, engines, docs, styles. That goes through a pull request.
 
 ## The workflow
@@ -26,6 +26,10 @@ Agents also follow a few stricter rules: they push only their own branch, never 
 
 Follow the six steps in [styles/README.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/styles/README.md) ("加一个新风格"): break down 1–3 works with [playbook/07](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/07-reverse-engineer.md); write `STYLE.md` (from `_TEMPLATE.md`) and `tokens.json`; write `swatch.js` from the demo, plus `score.json` for sound; iterate with `bin/vh style <slug> --draft --hud`, then render with `bin/vh style <slug>`; run `bin/vh style check <slug>`; rebuild the gallery with `bin/vh style gallery --mp4` and add a row to the table. Keep to the library's rules: learn the grammar without copying works, treat cultural subjects accurately, use local fonts only. A lighter template and review process for community styles is planned for v0.3 ([Roadmap](Roadmap)).
 
+## Proposing a shot recipe
+
+A recipe says how one shot or seam moves: phases in frames, a parameter table with the critical values marked, pitfalls, the frames to check, and a canvas sketch that a style's tokens can skin. Copy [recipes/_TEMPLATE.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/recipes/_TEMPLATE.md), fill it in, add it to the index in [recipes/README.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/recipes/README.md) and run `bin/vh recipes check`; CI runs it too. Mark the status honestly: a recipe is `battle-tested` only when a film made in this repo used it and a person judged the result. If you adapt someone else's recipe, name the source, say what you changed, and keep their licence notice (the Apache-2.0 ones are listed in [recipes/NOTICE.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/recipes/NOTICE.md)).
+
 ## Proposing a case study
 
 Break the film down with [playbook/07-reverse-engineer.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/07-reverse-engineer.md): get frames, take it apart layer by layer, reverse-engineer the brief, and write it up like the existing cases (what it did, how it was made, why it works, what to borrow). Add it as a file in `cases/` and a row in [cases/README.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/cases/README.md). Respect the platform's terms and the film's copyright when you grab frames: the breakdown is for learning, so don't republish the original's frames. Note the source's license.
@@ -37,6 +41,8 @@ Add a folder to `showcase/`, named like the existing ones, with `BRIEF.md`, `STO
 ## Ideas for a first contribution
 
 These aren't filed as issues yet; open one before you start so work isn't duplicated.
+- Cut a real talking-head film with the experimental [type 09](Video-Types), import the result into an editor, and say where its thresholds and rules were wrong: it has only been calibrated on synthetic material.
+- Install Blender and run the first-smoke-test items in [engines/blender.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/engines/blender.md), then write the results back: nothing in it has been run yet.
 - Run the `dashscope` or `elevenlabs` voice against the live API and report what breaks (you need your own key).
 - Install on your Linux distribution and report or fix the rough edges.
 - Translate one workflow doc (a type doc or a playbook page) into English.

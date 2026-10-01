@@ -32,13 +32,25 @@ Yes. Ask for a "quick draft" (effort `quick`), or say plainly in the chat that y
 
 One switch, `quick`, `standard` (default) or `studio`, that sets the gates, how many styles you're offered, how deep the self-review goes, how many scored review rounds run, how much sound work is done and what gets delivered. A 30-second film takes roughly 10–30 minutes, 1–2 hours, or 3 hours and more. `bin/vh effort` prints the rules.
 
+### What is director mode?
+
+Effort says how hard the agent checks its own work; director mode says what you decide. You can name any of ten decisions (outline, style, main character, theme music, voice, script, hook, storyboard, edit rhythm, title and cover) and make each one `own` (the agent shows options and waits), `review` (it shows a result and carries on unless you object) or `delegate` (it decides and writes down why in `DECISIONS.md`). Something like "quick draft, but I'll pick the hook" works. The three gates still stop at `standard` and `studio`; director mode only adds stops. See [How It Works](How-It-Works#director-mode).
+
+### Can it cut my own footage?
+
+There's a type for it, 09, but it is experimental. It cuts a talking head, interview or vlog you recorded yourself: filler words and retakes removed, cuts placed on measured quiet gaps, subtitles and explainer graphics added, a vertical version if you want one. Nothing renders until you approve the edit list. It has only been tuned on synthetic material, so the thresholds are a starting point, and some of the tools its docs mention aren't written yet. Your footage is your face and voice: transcription runs locally by default, and cloud services come only after the agent asks you. See [Video Types](Video-Types).
+
+### Does anything leave my machine?
+
+Not on the pure-code path. What does: cloud voices, `--align gemini` (it sends your narration audio to Gemini), generative video, and any model download. One easy leak to know about: with `GEMINI_API_KEY` or `GOOGLE_API_KEY` set, `hyperframes snapshot` sends every frame to Gemini for a description unless you pass `--describe false`, which the repo's docs and hints always include. For footage of yourself, the agent asks before sending anything out.
+
 ### How do I add a style?
 
 Break down 1–3 works, write `STYLE.md` and `tokens.json`, write the swatch, render and check it, rebuild the gallery, open a pull request. The steps are on [Style Library](Style-Library#add-a-style).
 
 ### Why isn't my render identical each time?
 
-It should be: every frame must be a pure function of t. Look for `Math.random()`, `Date.now()`, CSS transitions or `@keyframes`, or state carried from one frame to the next. Compare lossless PNG frames, not MP4s, because video encoding amplifies tiny GPU differences; pixel-identical, or at least 45 dB PSNR with no visible difference, passes. More in [Troubleshooting](Troubleshooting#determinism).
+It should be: every frame must be a pure function of t. Look for `Math.random()`, `Date.now()`, CSS transitions or `@keyframes`, or state carried from one frame to the next. Compare lossless PNG frames, not MP4s, because video encoding amplifies tiny GPU differences; pixel-identical, or at least 45 dB PSNR with no visible difference, passes. For HyperFrames, `--no-browser-gpu` makes the text edges repeatable too. More in [Troubleshooting](Troubleshooting#determinism).
 
 ### Where are my API keys stored?
 
@@ -56,6 +68,10 @@ Mostly, once installed. Projects render from locally installed engines, and loca
 
 `projects/<date>-<slug>/`, which git ignores. Drafts and finals are in `out/`, check images in `out/check/`. See [Getting Started](Getting-Started#6-where-things-land).
 
+### Where do the numbers behind the rules come from?
+
+Some come from measurements, written up as lab notes in [`docs/research/`](https://github.com/ZLHad/OpenVideoHarness/tree/main/docs/research) (also in [English](https://github.com/ZLHad/OpenVideoHarness/blob/main/docs/research/en/README.md)): mix levels, how alike the 28 soundtracks are, why the same code rendered different pixels, how long on-screen text has to stay, and the shape of a score. They are records, not rules, and mostly meter readings rather than listening verdicts. See also [How It Works](How-It-Works#research-notes).
+
 ### Are the workflow docs available in English?
 
-Not yet. The README, CHANGELOG and showcase notes are in English; `CLAUDE.md`, the playbook and the type docs are Chinese-first. Agents follow them either way. Translations are welcome.
+Not yet. The README, CHANGELOG, showcase notes and research notes are in English; `CLAUDE.md`, the playbook and the type docs are Chinese-first. Agents follow them either way. Translations are welcome.

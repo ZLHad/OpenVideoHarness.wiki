@@ -1,6 +1,6 @@
 **English** · [中文](视频类型)
 
-The agent routes every request to one of 8 video types and then reads that type's workflow. A type doc covers when to use the type, the engine, the steps, what looks good, what is banned, a prompt block that `bin/vh new` pastes into your brief, the checks to run, and cases to learn from. The routing table is in [CLAUDE.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/CLAUDE.md).
+The agent routes every request to one of 9 video types and then reads that type's workflow. Type 09 is experimental. A type doc covers when to use the type, the engine, the steps, what looks good, what is banned, a prompt block that `bin/vh new` pastes into your brief, the checks to run, and cases to learn from. The routing table is in [CLAUDE.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/CLAUDE.md).
 
 | # | Type (`bin/vh new` name) | For | Default engine | Look at | Doc |
 |---|---|---|---|---|---|
@@ -12,30 +12,38 @@ The agent routes every request to one of 8 video types and then reads that type'
 | 06 | Paper and conference videos (`paper`) | paper explainers, ~30 s teasers, 3–5 min explainers, talk recordings, supplementary videos | Manim (mechanisms) + HyperFrames (structure, results) | [Paper2Video case](https://github.com/ZLHad/OpenVideoHarness/blob/main/cases/paper-paper2video.md), [Code2Video case](https://github.com/ZLHad/OpenVideoHarness/blob/main/cases/explainer-code2video.md) | [06](https://github.com/ZLHad/OpenVideoHarness/blob/main/video-types/06-paper-explainer.md) |
 | 07 | Hand-drawn, watercolour, whiteboard, paper-cut (`handdrawn`) | character shorts and hand-drawn explainers; Chinese characters written in stroke order | ClaudeAnimationBase (p5.brush, bundled) | [showcase 01](https://github.com/ZLHad/OpenVideoHarness/tree/main/showcase/01-handdrawn-clawd-leaf) (Clawd and the leaf), [P(doom) case](https://github.com/ZLHad/OpenVideoHarness/blob/main/cases/mv-pdoom.md) | [07](https://github.com/ZLHad/OpenVideoHarness/blob/main/video-types/07-hand-drawn.md) |
 | 08 | Brutalist, meme and fast-cut edits (`meme`) | 15–40 s memes, opinion cuts, visual hooks for tech social media | HyperFrames | [Claude Pop case](https://github.com/ZLHad/OpenVideoHarness/blob/main/cases/mv-claude-pop.md), the preset [`brutalist-meme`](https://github.com/ZLHad/OpenVideoHarness/tree/main/styles/brutalist-meme) | [08](https://github.com/ZLHad/OpenVideoHarness/blob/main/video-types/08-brutalist-meme.md) |
+| 09 | Editing your own footage, talking heads (`edit`), **experimental** | cutting a talking head, interview or vlog you recorded yourself: remove filler and retakes, cut at the quiet gaps, add subtitles and explainer graphics, make a vertical version | HyperFrames | no showcase yet; [community prompts](https://github.com/ZLHad/OpenVideoHarness/blob/main/cases/community-prompts.md) (a talking-head graphics workflow) | [09](https://github.com/ZLHad/OpenVideoHarness/blob/main/video-types/09-editing-talking-head.md), details in [engines/editing.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/engines/editing.md) |
+
+**About type 09.** It was written from a survey of similar projects and has never cut a real film: its thresholds were calibrated on synthetic material only (a synthesised voice with noise), and no exported file has been opened in an editor. The tools the docs mention (a gap probe, seam metrics, an edit-list compiler) aren't written yet; the fastest route today is HyperFrames' `transcript-cut.mjs`. What the type does settle: cuts are placed on measured quiet gaps, not on speech-recognition word times; the edit list is stored in whole frames, and nothing renders until you approve its hash; and your footage is your face and voice, so transcription runs locally by default and cloud services come only after the agent asks you.
 
 ## How routing works
 
 - One sentence is the normal case. The agent fills the brief from the type's defaults and asks at most three questions that change the result.
 - A video can span two types, say a paper explainer cut as a vertical short. The agent reads both docs, and the main type wins where they disagree.
-- When nothing fits, the agent picks an engine from the table in [playbook/00](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/00-paradigm.md) and writes down why in `NOTES.md`.
+- When nothing fits, the agent picks an engine from the table in [playbook/00](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/00-paradigm.md) and writes down why in `DECISIONS.md`.
 
 ## Not a type (yet)
 
 | You want | Where the guidance is |
 |---|---|
-| Realistic people, real physics, a live-action feel | [playbook/05](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/05-hybrid-genvideo.md): a generative video model with a code layer on top. It costs money and results vary, so the budget is confirmed with you in the brief before anything is spent |
+| Realistic people, real physics, a live-action feel | [playbook/05](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/05-hybrid-genvideo.md): a generative video model with a code layer on top, organised by task (taking a clip in, matching it to code-rendered footage, keying, a character across shots, artefact checks, cost). Dated prices and specs are on [genvideo-market](https://github.com/ZLHad/OpenVideoHarness/blob/main/references/genvideo-market.md), licences and disclosure on [genvideo-ledger](https://github.com/ZLHad/OpenVideoHarness/blob/main/references/genvideo-ledger.md). It costs money and results vary, so the budget is confirmed with you in the brief first. Experimental: no video model has been called yet. Footage you recorded yourself isn't generated: that's type 09 |
 | Effects, transitions, particles, shaders, audio-reactive picture | [playbook/08](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/08-vfx-and-motion-sources.md) |
-| 3D or shader films (Three.js) | No type doc yet. Use the promo type's motion rules plus playbook/08 (one-take camera paths, effect presets, sub-frame motion blur); [showcase 04](https://github.com/ZLHad/OpenVideoHarness/tree/main/showcase/04-intro-film) is the worked example. A 3D type doc is on the [Roadmap](Roadmap) |
+| How should this shot move? Pacing for a whole film | [recipes/](https://github.com/ZLHad/OpenVideoHarness/blob/main/recipes/README.md): 24 shot recipes (seams, rhythm, type, UI, camera) and three pacing skeletons, a 15 s launch, a 30 s explainer and a 60 s product film. `bin/vh recipes list` filters them by what the shot must say and how loud it is. See [Style Library](Style-Library#shot-recipes) |
+| A story with rises and falls, or a film of 3 minutes or more | [playbook/09](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/09-narrative.md): structures, fillable beat sheets, the curiosity gap and energy curve, act breaks |
+| Posting to a short-video platform: the hook, title and cover | [playbook/10](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/10-hooks-and-packaging.md); `bin/vh cover-preview` shows a cover at real feed sizes |
+| Music with chapters, a theme you can hum, real rises and falls | [playbook/11](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/11-composition.md); see [Sound and Voice](Sound-and-Voice#music) |
+| 3D or shader films (Three.js) | No type doc yet. Use the promo type's motion rules plus playbook/08 (one-take camera paths, effect presets, sub-frame motion blur); [showcase 04](https://github.com/ZLHad/OpenVideoHarness/tree/main/showcase/04-intro-film) is the worked example. For path-traced light (glass, skin, volumetric light), physical simulation or real depth of field there's a [Blender guide](https://github.com/ZLHad/OpenVideoHarness/blob/main/engines/blender.md), experimental: Blender isn't installed on the maintainer's Mac, so nothing in it has been run. A 3D type doc is on the [Roadmap](Roadmap) |
 | "How was this video made?" | [playbook/07](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/07-reverse-engineer.md): break a reference film down; the result is a new case study in `cases/` |
-| Editing existing footage, talking heads | Not covered yet. The README roadmap lists it as a possible type 9; [community-skills.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/references/community-skills.md) points to community editing skills |
 
 ## Starting a project of a given type
 
 ```bash
-bin/vh types                                   # the 8 types and their docs
+bin/vh types                                   # the 9 types and their docs
 bin/vh new short leo-doppler                   # projects/<date>-leo-doppler with a portrait HyperFrames scaffold
 bin/vh new math fourier --style dark-math      # with a style preset
 bin/vh new promo launch --effort studio        # with an effort level
+bin/vh new short explainer --aspect 16:9       # short, promo, data and meme: choose the frame
+bin/vh new edit my-interview                   # type 09; then bin/vh hf-init projects/<…> portrait
 ```
 
 You rarely need to run these yourself: the agent does it once it has routed your request. Choosing a look comes next: [Style Library](Style-Library).
