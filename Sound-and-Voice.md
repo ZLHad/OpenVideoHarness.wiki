@@ -9,7 +9,7 @@ bin/vh tts projects/<p> qwen Serena zh        # audio/script.txt → voiceover.z
 bin/vh captions projects/<p> zh               # captions.zh / en / bi .srt + captions.json
 bin/vh music --example > projects/<p>/audio/score.json                   # a starter score (--example zh: Chinese instruments; --example list: all of them)
 bin/vh music projects/<p>/audio/score.json projects/<p>/audio/music.wav  # + music.beats.json
-bin/vh sfx lib projects/<p>/audio/sfx          # write the 15 built-in effects into the project
+bin/vh sfx lib projects/<p>/audio/sfx          # write the 21 built-in effects (plain versions) and sfx-lib.json into the project
 bin/vh mix projects/<p>/audio/mix.wav profile=short voice=projects/<p>/audio/voiceover.zh.wav music=projects/<p>/audio/music.wav \
            events=projects/<p>/audio/events.json lib=projects/<p>/audio/sfx timeline=projects/<p>/audio/timeline.zh.json stems=projects/<p>/audio/stems
 bin/vh qa projects/<p>/audio/mix.wav projects/<p>/audio/music.beats.json projects/<p>/audio/events.json --stems projects/<p>/audio/stems
@@ -17,7 +17,7 @@ bin/vh mux projects/<p>/out/final.mp4 projects/<p>/audio/mix.wav projects/<p>/ou
            projects/<p>/audio/captions.zh.srt projects/<p>/audio/captions.en.srt   # soft subtitle tracks
 ```
 
-The showcase films 00–03 each have a `tools/build_audio.sh` that runs the whole chain from their committed sources and gives the same bytes every time; 02 (Chinese narration) and 03 (English narration) are ready-made examples of narration, captions and a mix profile together.
+The showcase films 00–03 each have a `tools/build_audio.sh` that runs the whole chain from their committed sources and gives the same bytes every time; 02 (Chinese narration) and 03 (English narration) are ready-made examples of narration with word timings, captions and a mix profile together.
 
 ## Voices
 
@@ -47,6 +47,7 @@ Gemini audio carries an inaudible SynthID watermark: note AI narration in `NOTES
 - `@id` names a line. `[direction]` directs that line only and never reaches the captions; the overall tone is the fifth argument of `bin/vh tts` (`--instruct`).
 - Tags like `<short pause>`, `<breath>` and `<laugh>` are performed by `gemini` only and removed everywhere else, captions included.
 - Who follows directions: `gemini` best; local `qwen` only with a 1.7B instruct model; `say` and `edge` just read.
+- Write what is said, not what is shown: units, abbreviations and symbols go to the voice in their spoken form ("2 G赫兹", not "2 GHz"). When the caption must differ, synthesize the line from the spoken form, keep the caption text, and note the spoken form in `script.txt`. Listen to numbers and units after synthesis; the transcriber's first pass is unreliable on them.
 - How much fits: a knowledge short speaks about 4.5–5.5 Chinese characters a second within a sentence, an explainer or paper 3.5–4.5, and a script budget takes 15 % off for pauses (a 45 s short is about 170–210 characters). `bin/vh readcheck --budget <s>` gives the number for a span: on screen, as subtitles and spoken. The default delivery per video type is tabled in playbook/04.
 
 ## Riding the beat
@@ -79,15 +80,19 @@ Only labels declared in `@speakers` count as speakers. `|嗯？|` is the other s
 
 `bin/vh captions <project> [zh|en] [zh-max]` writes `captions.zh.srt`, `captions.en.srt`, a two-line `captions.bi.srt`, and `captions.json` for engines. For vertical video pass `11` as `zh-max` (at most 11 Chinese characters per line). With word timings, `captions.json` also holds per-word times, and `captions.<lang>.lines.srt` shows each wrapped line when its first word is spoken. Burn captions into the picture (drawn from `captions.json`, still a pure function of t), or add them as switchable tracks with `bin/vh mux`. When the picture already has captions burned in, `bin/vh mux --subs-off` stops a player from switching a second set on by itself.
 
+A caption shorter than 1.8 s is lengthened into the silence after it, up to 1.8 s, the next caption's start or the end of the picture (`--media-end S`, else the project's `index.html`, `media/final.mp4` or the timeline); its start never moves and nothing overlaps. Burned-in captions that repeat the narration are checked as subtitles: mark them `data-read="subtitle"` and `bin/vh readcheck` holds them to subtitle reading speed instead of the slower on-screen rule.
+
 ## Music
 
 `bin/vh music score.json music.wav` renders a score written in JSON: tempo, key and mode; sections with chords, layers (kick, clap, hats, bass, pad, arp, lead, plus bell, zheng, dizi and taiko for Chinese colour) and energy; section effects `riser`, `impact`, `fill` and `bend`; and `meters` for changes of time signature. The same score always gives the same audio, and `music.beats.json` lists the exact sections, beats, downbeats and hits for the picture to land on. Choose tempos where one beat is a whole number of frames (at 30 fps: 90, 100, 112.5, 120, 150 or 180 BPM).
 
-**Instrument parts.** `layers` is one synthesiser palette, so scores written with it alone sound alike. A score can also add `parts`: 77 instruments synthesised in code with no samples (keys, mallets, plucked, bowed and wind instruments, synths, drum kits, percussion including a 锣鼓经 kit, textures such as vinyl and rain), played from step grids, note lists with chord-relative pitches or ready figures (walking bass, oompah, waltz, strum, arpeggios), with stereo, reverb sends and optional lo-fi and tape. `bin/vh music --instruments` lists them all and `--example list` the starter scores. A score with only `layers` renders the same bytes as before, and a part that is silent, or under −40 dBFS in the final file, stops the render and names the part.
+**Instrument parts.** `layers` is one synthesiser palette, so scores written with it alone sound alike. A score can also add `parts`: 91 instruments synthesised in code with no samples (keys, mallets, plucked, bowed and wind instruments, synths, drum kits, percussion including a 锣鼓经 kit, textures such as vinyl and rain), played from step grids, note lists with chord-relative pitches or ready figures (walking bass, oompah, waltz, strum, arpeggios), with stereo, reverb sends and optional lo-fi and tape. `bin/vh music --instruments` lists them all (102 with the 11 `layers` voices) and `--example list` the starter scores. A score with only `layers` renders the same bytes as before, and a part that is silent, or under −40 dBFS in the final file, stops the render and names the part.
 
 **Plucked strings, modelled.** Fourteen more voices are opt-in: physical models of existing ones (`guqin_pm`, `pipa_pm`, `harp_pm`, `nylon_pm`, `ukulele_pm`, `upright_pm`, `balalaika_pm`, `cimbalom_pm`) and new instruments (`guitar`, `koto`, `shamisen`, `banjo`, `kalimba`, `musicbox_pm`). The strings are digital waveguides, so pitch can slide, bend and vibrate inside one note and a hard pluck starts sharp and settles; the kalimba and music box are modal bars. Switching a part to one is a one-word change of `inst`, which makes A/B easy; check `gain_db` afterwards, because levels differ from the older voices in the upper register. Their checks are measurements: pitch within about a cent over three octaves, level against a plucked note, identical bytes on every render.
 
 **Motifs and dynamics.** A phrase is written once under `motifs` and called anywhere: shifted, inverted, reversed, stretched, cut into fragments or repeated as a sequence. Inside a section, `dyn` is a fader line, `cresc` and `dim` ride a part across a section, a section `stop` leaves only the parts you keep (a held breath), and a negative beat is a pickup. Not there yet: a tempo map (ritardando, accelerando). [playbook/11](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/11-composition.md) shows how to use all this for chapters, a theme you can hum and a dynamic arc.
+
+**A note map for pictures driven note by note.** A part with `"note_map": true` writes every note into the beat map's `notes` (start, end, pitch, velocity, part), so keys can go down as their notes sound or a character can walk on a melody, with the timing read from the map and never typed into the scene.
 
 **Pictures of the music.** Nobody on the agent's side can hear the score, so two flags make it visible. `--roll` writes a piano roll for each part with its loudness, and the mix loudness against the score's `energy`. `--length S|auto` ends the file exactly at S (auto: where the last bar ends) with a fade that starts on a beat, instead of a tail that the mux then has to cut.
 
@@ -95,7 +100,13 @@ Sources, in order: a track you own or licensed (`bin/vh beats` finds its beats, 
 
 ## Sound effects
 
-`audio/events.json` lists `{t, sfx, gain_db, pan, dist}`, and each sound lands on the action's frame. The 15 built-in effects are original and synthesized in code: click, tick, pop, toggle, typing, whoosh, swish_rev, riser, impact, boom, ding, success, error, glitch, shutter. A profile mix places the events itself (`events=… lib=…`); `bin/vh sfx place` renders a standalone effects track. Work out `pan` from the picture, `pan = 2·x / width − 1`, scaled by 0.7–0.8. Licensed recordings come first; log their source and license in `NOTES.md`.
+`audio/events.json` lists `{t, sfx, gain_db, pan, dist}`, and each sound lands on the action's frame. The 21 built-in effects are original and synthesized in code:
+- transitions: whoosh, swish_rev, whip, swoosh_tonal, air, paper, tape, shimmer;
+- small actions: click, tick, pop, typing, shutter, glitch;
+- build-ups and hits: riser, impact, boom;
+- signals: ding, success, error, toggle.
+
+Pick a transition family that suits the style (paper for hand-drawn and collage, air for calm and documentary, whip for cartoon and fast cuts, swoosh_tonal for sci-fi and UI, tape for retro). Every event of a built-in, apart from the signals, gets its own variant, a step along a walk for that sound through the film, so consecutive events are never the same and never far apart; `"variant": n` pins one. An event can also be shaped to its move: `dur`, `pitch` or `center`, `dir`, `bright`, `tone`, and `pan_from` / `pan_to`. `bin/vh sfx audition <name|all>` plays n variants of a sound in one file, with a line of measurements each and an optional spectrogram, and `bin/vh qa` warns when a sound comes back the same three or more times in a row. A profile mix places the events itself (`events=… lib=…`); `bin/vh sfx place` renders a standalone effects track. Work out `pan` from the picture, `pan = 2·x / width − 1`, scaled by 0.7–0.8. Licensed recordings come first; log their source and license in `NOTES.md`.
 
 For levelling, each event is in a class: **hero** (an impact, a bell: the moment), **detail** (a click, a step), **ambience** (wind, a room) or **signal** (a readout, a tick that carries information). The class comes from the event's `role`, else from whole words in the sound's name. Write `role` when the name misleads: in the hand-drawn film a gust of wind is the gag itself, so it is a detail, not ambience.
 
@@ -143,6 +154,7 @@ bin/vh mix $A/mix.wav profile=cartoon music=$A/music.wav events=$A/events.json l
 - **dropouts**: 0.1 s windows 12 dB below their section's median;
 - **pumping**: dips over 4 dB lasting 60 ms or more (give it `--stems`, or `--voice voiceover.wav`, so the dip designed under narration and the score's own dynamics don't count);
 - **clicks**: a warning only; listen to the 10 worst by ear;
+- **repeats**: a warning only, when the same sound comes back three or more times in a row (a rotation of takes is fine);
 - **cue check**: every beat-map hit and SFX event must have an onset within one frame. Each cue prints its margin, and a barely found one is marked `OK~`. A near-pure tone (a tick, a ding) that the onset detector misses is confirmed by matching its own sound. On an AAC file the tolerance grows by 12 ms, and a whole encode that is off, which means a muxing offset, fails.
 
 With `--stems` it also prints the **mix report** (`bin/vh qa mix <stems dir>` prints only that): the VMR of every line, the words at risk of being masked in the 1–4 kHz band, the music in each pause, every effect against the anchor and its class, and the depth of each bus. It fails when a line is under the profile's floor, a hero sound is louder than the voice during speech, too many words are at risk, a class median is more than 3 LU out of range, or a cue is found but flagged `BURIED`, which means it is there but can't be heard. How to read each flag and what to change is in playbook/04 ("混音").

@@ -1,6 +1,6 @@
 **English** · [中文](视频类型)
 
-The agent routes every request to one of 9 video types and then reads that type's workflow. Type 09 is experimental. A type doc covers when to use the type, the engine, the steps, what looks good, what is banned, a prompt block that `bin/vh new` pastes into your brief, the checks to run, and cases to learn from. The routing table is in [CLAUDE.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/CLAUDE.md).
+The agent routes every request to one of 9 video types and then reads that type's workflow. Type 09 is experimental. A type doc covers when to use the type, the engine, the steps, what looks good, what is banned, a prompt block that `bin/vh new` pastes into your brief (the type's defaults, weighed once the concept is set), the checks to run, and cases to learn from. Its bans come in two kinds: those about facts, licences, legibility and privacy are floors; those about looks (palette, texture, easing, chart style) are defaults a concept may override. The routing table is in [CLAUDE.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/CLAUDE.md).
 
 | # | Type (`bin/vh new` name) | For | Default engine | Look at | Doc |
 |---|---|---|---|---|---|
@@ -18,7 +18,7 @@ The agent routes every request to one of 9 video types and then reads that type'
 
 ## How routing works
 
-- One sentence is the normal case. The agent fills the brief from the type's defaults and asks at most three questions that change the result.
+- One sentence is the normal case. The agent thinks of a concept first, fills the rest of the brief from the type's defaults and asks at most three questions that change the result.
 - A video can span two types, say a paper explainer cut as a vertical short. The agent reads both docs, and the main type wins where they disagree.
 - When nothing fits, the agent picks an engine from the table in [playbook/00](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/00-paradigm.md) and writes down why in `DECISIONS.md`.
 
@@ -28,11 +28,11 @@ The agent routes every request to one of 9 video types and then reads that type'
 |---|---|
 | Realistic people, real physics, a live-action feel | [playbook/05](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/05-hybrid-genvideo.md): a generative video model with a code layer on top, organised by task (taking a clip in, matching it to code-rendered footage, keying, a character across shots, artefact checks, cost). Dated prices and specs are on [genvideo-market](https://github.com/ZLHad/OpenVideoHarness/blob/main/references/genvideo-market.md), licences and disclosure on [genvideo-ledger](https://github.com/ZLHad/OpenVideoHarness/blob/main/references/genvideo-ledger.md). It costs money and results vary, so the budget is confirmed with you in the brief first. Experimental: no video model has been called yet. Footage you recorded yourself isn't generated: that's type 09 |
 | Effects, transitions, particles, shaders, audio-reactive picture | [playbook/08](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/08-vfx-and-motion-sources.md) |
-| How should this shot move? Pacing for a whole film | [recipes/](https://github.com/ZLHad/OpenVideoHarness/blob/main/recipes/README.md): 24 shot recipes (seams, rhythm, type, UI, camera) and three pacing skeletons, a 15 s launch, a 30 s explainer and a 60 s product film. `bin/vh recipes list` filters them by what the shot must say and how loud it is. See [Style Library](Style-Library#shot-recipes) |
+| How should this shot move? Pacing for a whole film | [recipes/](https://github.com/ZLHad/OpenVideoHarness/blob/main/recipes/README.md): 24 shot recipes (seams, rhythm, type, UI, camera) and eight full-film skeletons: three by energy arc (a 15 s launch, a 30 s explainer, a 60 s product film) and five that start from a concept (time-dilation replay, machine-eye portrait, making-of-self, mascot style tour, workflow as story). `bin/vh recipes list` filters them by what the shot must say and how loud it is. See [Style Library](Style-Library#shot-recipes) |
 | A story with rises and falls, or a film of 3 minutes or more | [playbook/09](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/09-narrative.md): structures, fillable beat sheets, the curiosity gap and energy curve, act breaks |
 | Posting to a short-video platform: the hook, title and cover | [playbook/10](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/10-hooks-and-packaging.md); `bin/vh cover-preview` shows a cover at real feed sizes |
 | Music with chapters, a theme you can hum, real rises and falls | [playbook/11](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/11-composition.md); see [Sound and Voice](Sound-and-Voice#music) |
-| 3D or shader films (Three.js) | No type doc yet. Use the promo type's motion rules plus playbook/08 (one-take camera paths, effect presets, sub-frame motion blur); [showcase 04](https://github.com/ZLHad/OpenVideoHarness/tree/main/showcase/04-intro-film) is the worked example. For path-traced light (glass, skin, volumetric light), physical simulation or real depth of field there's a [Blender guide](https://github.com/ZLHad/OpenVideoHarness/blob/main/engines/blender.md), experimental: Blender isn't installed on the maintainer's Mac, so nothing in it has been run. A 3D type doc is on the [Roadmap](Roadmap) |
+| 3D or shader films (Three.js) | No type doc yet. Use the promo type's motion rules plus playbook/08 (one-take camera paths, effect presets, sub-frame motion blur); [showcase 04](https://github.com/ZLHad/OpenVideoHarness/tree/main/showcase/04-intro-film) is the worked example. For path-traced light (glass, skin, volumetric light), physical simulation or real depth of field there's a [Blender guide](https://github.com/ZLHad/OpenVideoHarness/blob/main/engines/blender.md), partly verified: Blender 5.2.2 rendered the `tabletop-miniature` swatch and the intro film's opening, a galaxy driven frame by frame from numpy; some of its commands haven't been run yet. A 3D type doc is on the [Roadmap](Roadmap) |
 | "How was this video made?" | [playbook/07](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/07-reverse-engineer.md): break a reference film down; the result is a new case study in `cases/` |
 
 ## Starting a project of a given type
@@ -40,9 +40,10 @@ The agent routes every request to one of 9 video types and then reads that type'
 ```bash
 bin/vh types                                   # the 9 types and their docs
 bin/vh new short leo-doppler                   # projects/<date>-leo-doppler with a portrait HyperFrames scaffold
-bin/vh new math fourier --style dark-math      # with a style preset
+bin/vh new math fourier --style dark-math      # with a style preset as a reference
 bin/vh new promo launch --effort studio        # with an effort level
 bin/vh new short explainer --aspect 16:9       # short, promo, data and meme: choose the frame
+bin/vh new promo launch --watch feed --res 4k   # where it will be watched (sets the text-size floor) and the output resolution
 bin/vh new edit my-interview                   # type 09; then bin/vh hf-init projects/<…> portrait
 ```
 

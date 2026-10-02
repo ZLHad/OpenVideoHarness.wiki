@@ -15,12 +15,14 @@ Symptom, cause and fix for problems the repo documents. Start with `bin/vh docto
 | Downloads (npm, PyPI, Hugging Face, Chrome) are slow or fail | the first runs fetch from servers abroad | Mirrors for each are in the [国内网络 section of README.zh-CN.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/README.zh-CN.md#国内网络); for GitHub itself, install with `--no-refs` and fetch references one at a time |
 | Asking for a video in another folder doesn't reach the harness | the agent hasn't reloaded its skills | Restart Claude Code or Codex after `bin/vh install-skill` |
 | Linux: `bin/vh new … --effort studio` still writes `standard`; swatch renders die after rendering; the determinism check fails on `md5` | older versions used macOS-only `sed -i ''`, `stat -f` and `md5 -q` | `git pull`: fixed on `main` |
+| `bin/vh setup -h` starts the whole install, `bin/vh sync-agents -h` rewrites `AGENTS.md`, or a command takes `-h` as a file name | older versions passed `-h` and `--help` on to the command | `git pull`: `bin/vh <command> -h` now prints that command's usage and exits without running it |
 
 ## Rendering
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | A HyperFrames render hangs with an empty log and no error | a CDN import (GSAP, three.js) with no network when the page loads | Install dependencies into the project (`npm i -D --save-exact`) and point the script tag or importmap at `node_modules`. `bin/vh hf-init` does this for GSAP and warns about other CDN links. Wrap long renders in a watchdog |
+| A HyperFrames render sits at 5 % "Compiling composition", or `snapshot` and `check` print nothing | a font in the stack has no `@font-face`, so HyperFrames asks Google Fonts for it on every run (cached font files don't stop the request), and the request hangs where Google Fonts is blocked. Names in HyperFrames' alias list (Arial, Helvetica Neue, Menlo …) without an `@font-face` are swapped for Inter or JetBrains Mono and fetched too | Declare every font with `@font-face` and `src: local(…)`; projects scaffolded by `bin/vh hf-init` since [#35](https://github.com/ZLHad/OpenVideoHarness/pull/35) already do. To self-host a web font through npm, see the [国内网络 section of README.zh-CN.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/README.zh-CN.md#国内网络) |
 | The first `hyperframes render` shows only "Checking browser…" for a long time | it is downloading HyperFrames' own chrome-headless-shell (about 100 MB, 200 MB unpacked, into `~/.cache/hyperframes/chrome`) and a non-interactive shell prints no progress; having Google Chrome installed doesn't skip it | Run `npx hyperframes browser ensure` once in a HyperFrames project before the first render: it says what it fetches and how big. If it can't download, see the mirror settings above |
 | `bin/vh new` prints "hyperframes init failed (offline?)" | the scaffold is fetched with npx | When online, re-run `bin/vh hf-init <project>` with `portrait`, `landscape` or `square` |
 | HyperFrames skills appear in `~/.claude/skills` | its `init` and `skills update` install globally | `export HYPERFRAMES_SKIP_SKILLS=1` before any `npx hyperframes` command, and never run `npx hyperframes skills update`. `bin/vh hf-init` sets it for you |
@@ -34,7 +36,7 @@ Symptom, cause and fix for problems the repo documents. Start with `bin/vh docto
 | Text goes soft after a camera push-in | `will-change: transform` rasterized it at the small size | Remove `will-change` from elements that get zoomed, or lay them out at the zoomed size |
 | Monospace text renders proportional in the MP4, though snapshots looked right | `ui-monospace, monospace` passes lint but not the renderer | Declare the font with `@font-face` and `src: local("SF Mono"), local("Menlo")`; judge fonts on rendered frames |
 | The picture is cut short, or the last frames go missing, when adding audio | ffmpeg's `-shortest` | Mux with `bin/vh mux`, which pads or trims the audio to the video |
-| Saturated colours look different in the browser or on a phone than in ffmpeg or an editor | the mp4 has no colour tags, or BT.601 tags: the old hand-drawn engine wrote `bt470bg`, which browsers read wrongly (24–40 levels off on saturated colours) while ffmpeg reads it right | Encode limited-range BT.709 and write all four tags. The ffprobe check and the ffmpeg command are in [playbook/02](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/02-verification.md#色彩标签每个-mp4-出片前查一次) |
+| Saturated colours look different in the browser or on a phone than in ffmpeg or an editor | the mp4 has no colour tags, or BT.601 tags: the old hand-drawn engine wrote `bt470bg`, which browsers read wrongly (24–40 levels off on saturated colours) while ffmpeg reads it right | Encode limited-range BT.709 and write all four tags; `bin/vh check` flags anything else. The ffprobe check and the ffmpeg command are in [playbook/02](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/02-verification.md#色彩标签每个-mp4-出片前查一次) |
 | You review an old render by mistake | a stale output file | Delete old outputs before rendering, or check the file's modification time |
 | `bin/vh check` flags black, frozen or silent stretches | dark backgrounds, deliberate holds and silent films trigger it by design | Look at each hit and decide |
 
@@ -56,6 +58,21 @@ Symptom, cause and fix for problems the repo documents. Start with `bin/vh docto
 | The first frame uses a fallback font and the layout jumps | the frame was captured before web fonts loaded | `await document.fonts.ready` before the first capture |
 | HyperFrames lint rejects a Chinese font | Noto Sans SC isn't in its automatic font list | Add a Google Fonts `<link>`, or put the font file in `assets/` with an `@font-face` rule |
 
+## Blender
+
+From the smoke tests and the intro film's opening; more in [engines/blender.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/engines/blender.md).
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| A Blender render prints nothing for about two minutes at the start, and a watchdog kills it | the first Metal render compiles its kernels silently (about 110 s) | Allow a longer silence for Blender (the swatch renderer allows 300 s) |
+| Under the sandbox every Metal frame takes 13 s instead of 2 s | Blender can't keep its compiled shaders in its folder of the per-user cache | Allow writes to `$(getconf DARWIN_USER_CACHE_DIR)org.blenderfoundation.blender` |
+| Rendering frame by frame in one process, an object goes black for a stretch of frames but renders fine on its own | `render.use_persistent_data` carries state from frame to frame | Turn it off when a script changes the scene before every frame, or compare frames re-rendered out of order |
+| A long render stops halfway when run as an agent's background task | Claude Code ends background tasks after 30 minutes | Render in chunks of fresh processes that skip finished frames, detached with `nohup caffeinate -i … & disown`, as `showcase/04-intro-film/tools/bl_render.sh` does |
+| Stars smear into blotches | the OIDN denoiser | Turn denoising off for star fields and rely on samples |
+| Stacked glass cards render as black blocks | rays run out of transmission bounces | Drop the glass on cards that don't need it |
+| The camera twists and jitters when it looks almost straight down | `to_track_quat` is unstable near vertical | Build the rotation from your own forward and up vectors, and keep consecutive quaternions on the same side (negate when `q.dot(prev) < 0`) |
+| Text in Blender comes out in the wrong weight | `bpy.data.fonts.load()` reads only the first face of a `.ttc` | Write the face you need out as its own font file (`styles/_swatch/blender_prep.py` does it with fontTools) |
+
 ## Voice and mix
 
 | Symptom | Cause | Fix |
@@ -72,7 +89,10 @@ Symptom, cause and fix for problems the repo documents. Start with `bin/vh docto
 | The AAC-encoded file's true peak is over −1.5 dBTP | an AAC encode adds to the true peak, up to about +1.4 dB at 128k on dense music | Measure the encoded file with `ffmpeg -i final.mp4 -af ebur128=peak=true -f null -` and mix again with a lower `tp=`; the swatch renderer does this by itself |
 | A browser waits for the whole video to download before it plays | the index (`moov`) sits at the end of the file | Re-mux with `bin/vh mux`, which now writes it first |
 | A player switches a subtitle track on over burned-in captions | MP4 always enables the first subtitle track when none is marked default | `bin/vh mux --subs-off` |
+| `bin/vh readcheck` fails burned-in captions that repeat the narration | they were checked by the on-screen rule, which assumes slower reading | Mark them `data-read="subtitle"`, on the clip or on the scene around it, and they are checked at subtitle reading speed |
+| A caption flashes by in under 1.8 s | the spoken line is short | Run `bin/vh captions` again: it lengthens short cues into the silence after them, up to the next caption or the end of the picture |
 | `bin/vh qa` lists clicks | a machine can't tell a designed sharp attack from a fault | These are warnings: listen to the 10 worst by ear |
+| `bin/vh qa` warns that a sound repeats | the same sound came back three or more times in a row: a pinned `variant`, or the same file | Unpin the variant, rotate two or three takes, or use another transition family; `bin/vh sfx audition` plays the options |
 | `bin/vh mix` reports many limiter peaks | SFX or voice peaks are too hot | Lower `sfx_db` instead of leaning on the limiter |
 
 Not listed here? Open an [issue](https://github.com/ZLHad/OpenVideoHarness/issues) with the command, its output and the result of `bin/vh doctor`.

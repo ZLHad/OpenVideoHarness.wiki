@@ -24,7 +24,7 @@ Agents also follow a few stricter rules: they push only their own branch, never 
 
 ## Proposing a style
 
-Follow the six steps in [styles/README.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/styles/README.md) ("加一个新风格"): break down 1–3 works with [playbook/07](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/07-reverse-engineer.md); write `STYLE.md` (from `_TEMPLATE.md`) and `tokens.json`; write `swatch.js` from the demo, plus `score.json` for sound; iterate with `bin/vh style <slug> --draft --hud`, then render with `bin/vh style <slug>`; run `bin/vh style check <slug>`; rebuild the gallery with `bin/vh style gallery --mp4` and add a row to the table. Keep to the library's rules: learn the grammar without copying works, treat cultural subjects accurately, use local fonts only. A lighter template and review process for community styles is planned for v0.3 ([Roadmap](Roadmap)).
+Follow the six steps in [styles/README.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/styles/README.md) ("加一个新风格"): break down 1–3 works with [playbook/07](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/07-reverse-engineer.md); write `STYLE.md` (from `_TEMPLATE.md`) and `tokens.json`; write `swatch.js` from the demo (or a Blender scene, `swatch.py`, when the style needs path-traced light and real depth of field; `tabletop-miniature` is the example), plus `score.json` for sound; iterate with `bin/vh style <slug> --draft --hud`, then render with `bin/vh style <slug>`; run `bin/vh style check <slug>`; rebuild the gallery with `bin/vh style gallery --mp4` and add a row to the table. Keep to the library's rules: learn the grammar without copying works, treat cultural subjects accurately, use local fonts only. Write the preset as a reference a concept can borrow from, not as a template. A `.py` that imports bpy carries a GPL-3.0-or-later SPDX header; CI checks the header and runs on every Blender scene the same static scan the renderer runs before Blender starts. A lighter template and review process for community styles is planned for v0.3 ([Roadmap](Roadmap)).
 
 ## Proposing a shot recipe
 
@@ -42,7 +42,7 @@ Add a folder to `showcase/`, named like the existing ones, with `BRIEF.md`, `STO
 
 These aren't filed as issues yet; open one before you start so work isn't duplicated.
 - Cut a real talking-head film with the experimental [type 09](Video-Types), import the result into an editor, and say where its thresholds and rules were wrong: it has only been calibrated on synthetic material.
-- Install Blender and run the first-smoke-test items in [engines/blender.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/engines/blender.md), then write the results back: nothing in it has been run yet.
+- Run the smoke-test items still open in [engines/blender.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/engines/blender.md) and write the results back: EEVEE's memory over a 300-frame command-line render, Cycles determinism on Metal (`-f N` against `-a`, adaptive sampling on and off), OIDN flicker on still areas, rigid-body caches rendered out of order, whether HyperFrames' `<video>` keeps alpha, and the guide's own commands on 5.2. Blender 5.2.2 has run the rest.
 - Run the `dashscope` or `elevenlabs` voice against the live API and report what breaks (you need your own key).
 - Install on your Linux distribution and report or fix the rough edges.
 - Translate one workflow doc (a type doc or a playbook page) into English.

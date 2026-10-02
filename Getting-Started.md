@@ -21,7 +21,7 @@ Rendering costs nothing. Cloud voices and generative video charge on their own t
 curl -fsSL https://raw.githubusercontent.com/ZLHad/OpenVideoHarness/main/install.sh | bash
 ```
 
-This clones the repo into `~/OpenVideoHarness`, installs the bundled hand-drawn engine and the style swatch renderer, fetches about 30 read-only reference repos, registers the `open-video-harness` skill for Claude Code (`~/.claude/skills`) and Codex (`~/.agents/skills`), creates `LOCAL.md` and finally runs `bin/vh doctor`.
+This clones the repo into `~/OpenVideoHarness`, installs the bundled hand-drawn engine and the style swatch renderer, fetches 30 read-only reference repos, registers the `open-video-harness` skill for Claude Code (`~/.claude/skills`) and Codex (`~/.agents/skills`), creates `LOCAL.md` and finally runs `bin/vh doctor`.
 
 Options: `--dir <path>` installs elsewhere, `--no-refs` skips the reference repos (run `references/fetch.sh` later, or `references/fetch.sh <name>` for one), `--no-skill` skips the skill, `--skill claude|codex|all` chooses where to register it.
 
@@ -39,7 +39,7 @@ To update later: `git pull` in the repo, then `references/fetch.sh`.
 
 ### What gets downloaded
 
-The install itself is about 730 MB on disk: the clone (about 330 MB, the sample films are in it), the Node packages of the bundled engine and the swatch renderer (about 210 MB) and the reference repos (about 195 MB). The first uses pull in more, quietly:
+The install itself is about 935 MB on disk: the clone (about 530 MB, the sample films are in it), the Node packages of the bundled engine and the swatch renderer (about 210 MB) and the reference repos (about 195 MB). The first uses pull in more, quietly:
 
 | What | When | Size |
 |---|---|---|
@@ -71,11 +71,11 @@ cd ~/OpenVideoHarness && claude        # or: codex
 Make a 30-second vertical science short: why does a low-orbit satellite's signal change pitch? English voiceover, English and Chinese subtitles.
 ```
 
-Say **what it's about, who it's for and where it will be posted**. The agent fills in the rest from the video type's defaults and asks at most three questions that change the result. More example requests: [README](https://github.com/ZLHad/OpenVideoHarness/blob/main/README.md#how-to-ask-for-a-video).
+Say **what it's about, who it's for and where it will be posted**. The agent first works out a few concepts for it, fills in the rest from the video type's defaults and asks at most three questions that change the result. Where it will be posted matters: it sets where the film is watched (a phone, a phone feed or a computer), and that sets the frame and the smallest text size. More example requests: [README](https://github.com/ZLHad/OpenVideoHarness/blob/main/README.md#how-to-ask-for-a-video).
 
 If you want to decide more than the three gates, say which decisions are yours: "I'll pick the hook, the main character and the theme melody; decide the rest yourself." That is [director mode](How-It-Works#director-mode).
 
-You can also scaffold first with `bin/vh new short my-first-video` (list the types with `bin/vh types`), then open the agent and say what the video is about. `--aspect 16:9|9:16|1:1` sets the frame for short, promo, data and meme projects, and `--dir <folder>` puts the project outside the harness, in a folder you name.
+You can also scaffold first with `bin/vh new short my-first-video` (list the types with `bin/vh types`), then open the agent and say what the video is about. `--aspect 16:9|9:16|1:1` sets the frame for short, promo, data and meme projects, `--watch phone|feed|desktop` where it will be watched (the default follows the type and frame), `--res 1080p|4k` the output resolution (4K is written at 1080p and rendered at twice the size), and `--dir <folder>` puts the project outside the harness, in a folder you name. `bin/vh <command> -h` prints any command's usage without running it.
 
 ## 5. What happens at the three gates
 
@@ -83,13 +83,13 @@ At each gate the agent makes, by default, **one local page** (`bin/vh review` wr
 
 | Gate | You get | You answer |
 |---|---|---|
-| ① Outline | What the video is, who it's for, length, aspect ratio, sound; a 3–7 part outline; 2–3 contrasting styles side by side with their swatches; the engine and why; any paid API or model download, with a cost estimate; at most 3 questions | approve, revise, or start over; pick or mix styles |
+| ① Concept and outline | 2–3 concept cards that are far apart: each a one-line idea, the look it leads to (its own, or borrowed from one or more style presets) and its hook, with one frame; then, for the recommended card, the brief (what, who for, length, frame, where it's watched, sound), a 3–7 part outline, the engine and why, and any paid API or model download with a cost estimate; the spec defaults it chose for you; at most 3 questions | pick a card (you can swap its preset or hook in the reply); approve, revise or start over on the outline |
 | ② Storyboard | One page per section of the outline, 3–6 shots each: a keyframe per shot with its reads and narration, the shots it's least sure of marked red, and that section's stretch of the animatic; optionally a rhythm map | approve, or name the shots to change ("S04: …") |
 | ③ First draft | `out/draft.mp4` and a contact sheet; which checklist items failed and how they were fixed; the latest review scores; the 2–3 things it likes least, with times and fixes; the source of every number on screen | approve (it renders the final), or send notes |
 
 Notes work best with a time and a reason: "0:12–0:15, too much text to read". If all you can say is "it doesn't feel right", say that. The agent renders 2–3 variants of one 10–20 s segment (look-dev) and you pick a direction.
 
-With effort `quick` there are no gates: it renders straight away and asks at most one question (decisions you name still stop). With `studio`, gate ① also shows rendered samples of the candidate styles and gate ② a full-length animatic. See [How It Works](How-It-Works#effort).
+With effort `quick` there are no gates: it renders straight away and asks at most one question (decisions you name still stop). With `studio`, each concept card at gate ① comes with a 10–20 s sketch and gate ② with a full-length animatic. See [How It Works](How-It-Works#effort).
 
 ## 6. Where things land
 
@@ -100,12 +100,13 @@ projects/2026-09-30-leo-doppler/
 ├── BRIEF.md  STYLE.md  STORYBOARD.md  REVIEW.md  DECISIONS.md  NOTES.md  LESSONS.md  TASTE_CHECKLIST.md
 ├── audio/        script, voiceover, timelines, captions, music, beat map, SFX events, mix
 ├── assets/       images, fonts, icons (with source and license)
+├── style-refs/   copies of the style presets you borrow from, when there are any
 ├── out/review/   the review pages (gate-1.html …, the latest also index.html)
 ├── out/check/    contact sheets, strips, crops, storyboard pages
 └── out/          draft and final MP4s
 ```
 
-The engine files sit in the same folder: a copy of ClaudeAnimationBase for hand-drawn and MV projects, a HyperFrames scaffold for shorts, promos, data stories and memes. For Manim projects, `bin/vh new` prints the `uv` commands to set it up. With `--style <preset>` you also get `STYLE_PRESET.md` and `style.tokens.json`. When a decision comes up, the agent copies in `SCRIPT.md`, `CHARACTER.md` or `PACKAGING.md` (a lean template each). `REVIEW.md` keeps your words, `DECISIONS.md` keeps who decided what and why, and `NOTES.md` keeps facts, self-review and the asset log.
+The engine files sit in the same folder: a copy of ClaudeAnimationBase for hand-drawn and MV projects, a HyperFrames scaffold for shorts, promos, data stories and memes. For Manim projects, `bin/vh new` prints the `uv` commands to set it up. With `--style <preset>` (several: `--style a,b`) a copy of each preset goes into `style-refs/` as a reference and is listed on the BRIEF's `Style refs` line; the film's own `STYLE.md` still starts from the concept, and what it borrows is one line in `DECISIONS.md`. When a decision comes up, the agent copies in `SCRIPT.md`, `CHARACTER.md` or `PACKAGING.md` (a lean template each). `REVIEW.md` keeps your words, `DECISIONS.md` keeps who decided what and why, and `NOTES.md` keeps the material list, facts, self-review and the asset log. The concept and the spec (frame, resolution, frame rate, length, where it's watched) are at the top of `BRIEF.md`.
 
 You end up with an MP4 (optionally with switchable Chinese and English subtitle tracks), a project you can re-render after a one-line change, and every file from the process.
 
