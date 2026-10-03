@@ -21,11 +21,11 @@ Rendering costs nothing. Cloud voices and generative video charge on their own t
 curl -fsSL https://raw.githubusercontent.com/ZLHad/OpenVideoHarness/main/install.sh | bash
 ```
 
-This clones the repo into `~/OpenVideoHarness`, installs the bundled hand-drawn engine and the style swatch renderer, fetches 30 read-only reference repos, registers the `open-video-harness` skill for Claude Code (`~/.claude/skills`) and Codex (`~/.agents/skills`), creates `LOCAL.md` and finally runs `bin/vh doctor`.
+This clones the newest version of the repo into `~/OpenVideoHarness` (without its history), installs the bundled hand-drawn engine and the style swatch renderer, fetches 30 read-only reference repos, registers the `open-video-harness` skill for Claude Code (`~/.claude/skills`) and Codex (`~/.agents/skills`), creates `LOCAL.md` and finally runs `bin/vh doctor`.
 
 Options: `--dir <path>` installs elsewhere, `--no-refs` skips the reference repos (run `references/fetch.sh` later, or `references/fetch.sh <name>` for one), `--no-skill` skips the skill, `--skill claude|codex|all` chooses where to register it.
 
-By hand:
+By hand, with a full clone (about 550 MB, history included; the clone to make if you want to contribute):
 
 ```bash
 git clone https://github.com/ZLHad/OpenVideoHarness.git && cd OpenVideoHarness
@@ -35,11 +35,11 @@ bin/vh install-skill    # optional: register the skill
 
 Restart Claude Code or Codex after registering the skill. From then on, asking for a video in any folder leads the agent to the harness.
 
-To update later: `git pull` in the repo, then `references/fetch.sh`.
+To update later, run the install command again with the same options (the one-line install takes them after `bash -s --`: `curl -fsSL https://raw.githubusercontent.com/ZLHad/OpenVideoHarness/main/install.sh | bash -s -- --no-refs`). In the installer's clone it fetches only the newest commit; it keeps `LOCAL.md` and `projects/`, and stops rather than overwrite a file you changed. In a full clone you can also `git pull`, then `references/fetch.sh`.
 
 ### What gets downloaded
 
-The install itself is about 935 MB on disk: the clone (about 530 MB, the sample films are in it), the Node packages of the bundled engine and the swatch renderer (about 210 MB) and the reference repos (about 195 MB). The first uses pull in more, quietly:
+The install itself is about 825 MB on disk: the clone (about 215 MB to download, 420 MB on disk; the sample films are in it), the Node packages of the bundled engine and the swatch renderer (about 210 MB) and the reference repos (about 195 MB). The first uses pull in more, quietly:
 
 | What | When | Size |
 |---|---|---|
