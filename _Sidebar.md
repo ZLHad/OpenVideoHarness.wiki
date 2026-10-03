@@ -11,6 +11,7 @@
 - [Project Status](Project-Status)
 - [FAQ](FAQ)
 - [Troubleshooting](Troubleshooting)
+- [China network](China-Network)
 - [Contributing](Contributing)
 - [Glossary](Glossary)
 
@@ -27,5 +28,6 @@
 - [项目状态](项目状态)
 - [常见问题](常见问题)
 - [排错](排错)
+- [国内网络](国内网络)
 - [参与贡献](参与贡献)
 - [术语表](术语表)

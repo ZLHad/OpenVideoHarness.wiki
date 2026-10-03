@@ -4,7 +4,7 @@ Left alone, AI-made videos drift toward one look: dark background, glow, glass c
 
 ![The 31 style swatches, all showing the same content](https://raw.githubusercontent.com/ZLHad/OpenVideoHarness/main/styles/gallery.jpg)
 
-Watch them in a row in [styles/gallery.mp4](https://github.com/ZLHad/OpenVideoHarness/blob/main/styles/gallery.mp4), about 1.5 s per style, each with its own sound and a short crossfade at every cut. The full list, with the works each style learned from and a line on what each one sounds like, is in [styles/README.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/styles/README.md).
+Watch them in a row in [styles-gallery.mp4](https://github.com/ZLHad/OpenVideoHarness/releases/download/media/styles-gallery.mp4) (in the `media` release), about 1.5 s per style, each with its own sound and a short crossfade at every cut. The full list, with the works each style learned from and a line on what each one sounds like, is in [styles/README.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/styles/README.md).
 
 ## What a preset is
 

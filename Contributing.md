@@ -36,7 +36,7 @@ Break the film down with [playbook/07-reverse-engineer.md](https://github.com/ZL
 
 ## Sharing a film
 
-Add a folder to `showcase/`, named like the existing ones, with `BRIEF.md`, `STORYBOARD.md`, `NOTES.md`, `LESSONS.md`, the source, `media/final.mp4`, a preview made with `bin/vh gif`, and a README in the same shape as the others.
+Add a folder to `showcase/`, named like the existing ones, with `BRIEF.md`, `STORYBOARD.md`, `NOTES.md`, `LESSONS.md`, the source and a README in the same shape as the others. The video goes into the `media` release rather than git: upload it with `gh release upload media <file>` and add its path and sha256 to `tools/media.txt` (see CONTRIBUTING.md).
 
 ## Ideas for a first contribution
 

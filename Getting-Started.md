@@ -39,16 +39,23 @@ To update later, run the install command again with the same options (the one-li
 
 ### What gets downloaded
 
-The install itself is about 825 MB on disk: the clone (about 215 MB to download, 420 MB on disk; the sample films are in it), the Node packages of the bundled engine and the swatch renderer (about 210 MB) and the reference repos (about 195 MB). The first uses pull in more, quietly:
+The install itself takes about 590 MB on disk: the clone, about 185 MB (80 MB to download; the showcase videos are in a GitHub release, and `tools/fetch_media.sh` downloads them when you rebuild a showcase), the Node packages of the bundled engine and the style renderer, about 210 MB, and the reference repos, about 195 MB. The first uses pull in more, quietly.
 
-| What | When | Size |
-|---|---|---|
-| HyperFrames' own Chrome (`chrome-headless-shell`) | the first `hyperframes render` | about 100 MB to download, 200 MB on disk |
-| Python packages of the sound tools and contact sheets | the first time you run each | about 700 MB in uv's cache |
-| `node_modules` of a HyperFrames project | each `bin/vh new short`, `promo`, `data` or `meme` | about 140 MB per project |
-| Local Qwen3-TTS voice: `mlx-audio`, then the model | the first `bin/vh tts` with the default provider | about 750 MB and 2 GB |
+Sizes are approximate, measured on macOS (Apple Silicon); `du -sh` will show slightly different numbers.
 
-Sizes were measured on macOS (Apple Silicon); the exact table, with where each lands, is in the [README](https://github.com/ZLHad/OpenVideoHarness/blob/main/README.md#what-gets-downloaded). On a slow or blocked connection, such as mainland China, the [国内网络 section of README.zh-CN.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/README.zh-CN.md#国内网络) has mirror settings for npm, PyPI, Hugging Face and Chrome, and says how to avoid Google Fonts at render time.
+| What | When | Where | Size |
+|---|---|---|---|
+| This repo's newest commit (the showcase videos are in a GitHub release, not in it) | install | `~/OpenVideoHarness` | about 80 MB to download, 185 MB on disk |
+| Node packages of the hand-drawn engine and the style renderer | install | `node_modules` inside the repo | about 210 MB |
+| 30 read-only reference repos | install, unless `--no-refs` | `references/repos/` | about 195 MB |
+| Chrome for HyperFrames (`chrome-headless-shell`) | the first `hyperframes render` | `~/.cache/hyperframes` | about 100 MB to download, 200 MB on disk |
+| Python packages for `bin/vh beats`, `music`, `sfx`, `qa` and `sheet` (librosa, numba, scipy …) | the first time you run each | uv's cache, `~/.cache/uv` | about 700 MB in all |
+| `node_modules` of a HyperFrames project | each `bin/vh new short`, `promo`, `data` or `meme` | inside that project | about 140 MB each |
+| The local Qwen3-TTS voice: `mlx-audio` and its packages, then the model | the first `bin/vh tts` with the default local provider (`qwen`); not needed with another provider | `~/.cache/uv` and `~/.cache/huggingface` | about 750 MB and 2 GB |
+
+The installer writes inside the repo, plus (unless you pass `--no-skill`) two small skill files under `~/.claude/skills` and `~/.agents/skills`, and whatever npm keeps in its own cache. The rows from `chrome-headless-shell` down are fetched later, without asking and with little output: `bin/vh` runs `uv` quietly, and in a non-interactive shell (which is how an agent runs commands) the first render only shows "Checking browser…" while Chrome downloads. HyperFrames also keeps a small config and log in `~/.hyperframes`. All of this lives under your home directory, outside the repo, and uv's and Hugging Face's caches are shared with your other tools. On a slow or blocked connection (mainland China, for example), [China network](China-Network) has mirror settings for each row.
+
+**Skipping the references.** They are other people's skills and film sources, cloned shallowly so that an agent can read them. Rendering doesn't depend on them. Install with `--no-refs`, and when a workflow doc points at a `references/repos/<name>/` you don't have, fetch just that one: `references/fetch.sh hyperframes` (about 30 MB). `references/fetch.sh` with no argument fetches all 30.
 
 ## 3. Check your setup
 

@@ -2,7 +2,7 @@
 
 # OpenVideoHarness Wiki
 
-<a href="https://github.com/ZLHad/OpenVideoHarness/tree/main/showcase/04-intro-film"><img src="https://raw.githubusercontent.com/ZLHad/OpenVideoHarness/main/showcase/04-intro-film/media/poster.png" width="720" alt="A frame from the OpenVideoHarness intro film"></a>
+<a href="https://github.com/ZLHad/OpenVideoHarness/tree/main/showcase/04-intro-film"><img src="https://raw.githubusercontent.com/ZLHad/OpenVideoHarness/main/showcase/04-intro-film/media/poster.jpg" width="720" alt="A frame from the OpenVideoHarness intro film"></a>
 
 OpenVideoHarness lets coding agents such as Claude Code and Codex make videos by writing programs, and makes the results dependable. It is a set of docs, templates and one command-line tool (`bin/vh`) that sits on top of rendering engines like HyperFrames, Manim, Remotion, p5.brush and Blender.
 
