@@ -25,7 +25,7 @@ This clones the newest version of the repo into `~/OpenVideoHarness` (without it
 
 Options: `--dir <path>` installs elsewhere, `--no-refs` skips the reference repos (run `references/fetch.sh` later, or `references/fetch.sh <name>` for one), `--no-skill` skips the skill, `--skill claude|codex|all` chooses where to register it.
 
-By hand, with a full clone (about 550 MB, history included; the clone to make if you want to contribute):
+By hand, with a full clone (about 95 MB to download and 180 MB on disk, history included; the clone to make if you want to contribute):
 
 ```bash
 git clone https://github.com/ZLHad/OpenVideoHarness.git && cd OpenVideoHarness
@@ -35,17 +35,17 @@ bin/vh install-skill    # optional: register the skill
 
 Restart Claude Code or Codex after registering the skill. From then on, asking for a video in any folder leads the agent to the harness.
 
-To update later, run the install command again with the same options (the one-line install takes them after `bash -s --`: `curl -fsSL https://raw.githubusercontent.com/ZLHad/OpenVideoHarness/main/install.sh | bash -s -- --no-refs`). In the installer's clone it fetches only the newest commit; it keeps `LOCAL.md` and `projects/`, and stops rather than overwrite a file you changed. In a full clone you can also `git pull`, then `references/fetch.sh`.
+To update later, run the install command again with the same options (the one-line install takes them after `bash -s --`: `curl -fsSL https://raw.githubusercontent.com/ZLHad/OpenVideoHarness/main/install.sh | bash -s -- --no-refs`). In the installer's clone it fetches only the newest commit; it keeps `LOCAL.md` and `projects/`, and stops rather than overwrite a file you changed. In a full clone you can also `git pull`, then `references/fetch.sh`. A full clone made before 2026-10-04 can't: the history was rewritten that day to drop the old videos, and every commit hash changed. Clone again and move `LOCAL.md` and `projects/` over; don't merge or rebase the old clone, which brings the videos back ([CHANGELOG](https://github.com/ZLHad/OpenVideoHarness/blob/main/CHANGELOG.md)).
 
 ### What gets downloaded
 
-The install itself takes about 590 MB on disk: the clone, about 185 MB (80 MB to download; the showcase videos are in a GitHub release, and `tools/fetch_media.sh` downloads them when you rebuild a showcase), the Node packages of the bundled engine and the style renderer, about 210 MB, and the reference repos, about 195 MB. The first uses pull in more, quietly.
+The install itself takes about 590 MB on disk: the clone, about 185 MB (85 MB to download; the showcase videos are in a GitHub release, and `tools/fetch_media.sh` downloads them when you rebuild a showcase), the Node packages of the bundled engine and the style renderer, about 210 MB, and the reference repos, about 195 MB. The first uses pull in more, quietly.
 
 Sizes are approximate, measured on macOS (Apple Silicon); `du -sh` will show slightly different numbers.
 
 | What | When | Where | Size |
 |---|---|---|---|
-| This repo's newest commit (the showcase videos are in a GitHub release, not in it) | install | `~/OpenVideoHarness` | about 80 MB to download, 185 MB on disk |
+| This repo's newest commit (the showcase videos are in a GitHub release, not in it) | install | `~/OpenVideoHarness` | about 85 MB to download, 185 MB on disk |
 | Node packages of the hand-drawn engine and the style renderer | install | `node_modules` inside the repo | about 210 MB |
 | 30 read-only reference repos | install, unless `--no-refs` | `references/repos/` | about 195 MB |
 | Chrome for HyperFrames (`chrome-headless-shell`) | the first `hyperframes render` | `~/.cache/hyperframes` | about 100 MB to download, 200 MB on disk |
