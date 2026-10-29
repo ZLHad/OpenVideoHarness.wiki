@@ -1,6 +1,6 @@
 **English** · [中文](声音与配音)
 
-An agent can't hear, so sound here is built to be computed and measured. Narration and music are made **first**, and their measured timings drive the picture. Every command reads and writes plain files in the project's `audio/` folder; the Python dependencies are fetched on first use into `uv`'s cache, never into a global environment. The full reference is [playbook/04-audio.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/04-audio.md) (in Chinese).
+An agent can't hear, so sound here is built to be computed and measured. Narration and music are made **first**, and their measured timings drive the picture. Every command reads and writes plain files in the project's `audio/` folder; the Python dependencies are fetched on first use into `uv`'s cache, never into a global environment. How to make and judge sound is in [playbook/04-audio.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/playbook/04-audio.md); every command's flags, file formats and measured limits are in [tools/audio/README.md](https://github.com/ZLHad/OpenVideoHarness/blob/main/tools/audio/README.md) (both in Chinese). The README's [Sound](https://github.com/ZLHad/OpenVideoHarness/blob/main/README.md#sound) section is the short version.
 
 ## The chain at a glance
 
@@ -29,8 +29,9 @@ The showcase films 00–03 each have a `tools/build_audio.sh` that runs the whol
 | `dashscope` | Qwen3-TTS on Alibaba Cloud Model Studio | `DASHSCOPE_API_KEY` | a cloud voice hosted in China | not yet |
 | `elevenlabs` | ElevenLabs multilingual voices | `ELEVENLABS_API_KEY`, a voice id | if you already use ElevenLabs | not yet |
 | `gemini`, `gemini-lite` | Google Gemini 3.8 Flash TTS and Flash-Lite TTS; 30 studio voices (default Kore), each speaks Chinese too | `GEMINI_API_KEY`; free and paid tiers | expressive narration, per-line direction, two-speaker dialogue; `gemini-lite` for bulk single-voice narration | `gemini`: yes, zh + en |
+| `minimax` | MiniMax T2A v2 (speech-2.8-hd), Chinese and English system voices; a block or a whole take can go out as one request (`--join`), timed by MiniMax's own subtitles | `MINIMAX_TOKEN_PLAN_KEY` (a Token Plan subscription) or `MINIMAX_API_KEY` (pay as you go) | long narration in one steady delivery | yes, zh + en (2026-10-07) |
 
-**Known issue:** the default Qwen3-TTS 0.6B model sometimes keeps mumbling after a short English line. Check every take with `--align gemini` (below), or at least look at the durations in `timeline.<lang>.json`; re-run a flagged line, switch to a 1.7B model (`QWEN_TTS_MODEL`), or use `gemini`. Aiden became the default English voice because Ryan went wrong far more often. Each provider's silence at the start and end of a line is trimmed (below −50 dBFS, keeping 30 ms before the voice and 80 ms after), so gaps are the gaps you set and beat-snapped lines start speaking on the beat.
+**Known issue:** the default Qwen3-TTS 0.6B model sometimes keeps mumbling after a short English line. Check every take with `--align gemini` or `--align local` (below), or at least look at the durations in `timeline.<lang>.json`; re-run a flagged line, switch to a 1.7B model (`QWEN_TTS_MODEL`), or use `gemini`. Aiden became the default English voice because Ryan went wrong far more often. Each provider's silence at the start and end of a line is trimmed (below −50 dBFS, keeping 30 ms before the voice and 80 ms after), so gaps are the gaps you set and beat-snapped lines start speaking on the beat.
 
 Gemini audio carries an inaudible SynthID watermark: note AI narration in `NOTES.md` and label it where a platform requires it. The free tier's content may be used to improve Google's products. Prices and limits are in playbook/04.
 
@@ -60,9 +61,11 @@ bin/vh tts projects/<p> gemini Kore zh --beats projects/<p>/audio/music.beats.js
 
 Each line starts on the next grid point (`--snap beat|half|downbeat`; `--lead` sets the earliest start), and `@id:downbeat` pins one line, say the answer on the drop. The loop: sketch the score, snap the narration, read where each line landed in the timeline, adjust section lengths in the score, then build the picture from the timeline. In a live test at 120 BPM the lines landed at exactly 0.50, 4.00, 5.00 and 10.00 s.
 
-## Word timing and script check: `--align gemini`
+## Word timing and script check: `--align`
 
 This works with any provider. Each line is transcribed by `gemini-3.5-transcribe` for word timestamps and compared with the script. A line is flagged when similarity falls below `--min-sim` (default 0.85) or there is more than 1 s of sound before the first word or after the last, which catches the Qwen run-on and skipped words. Timestamps come in 0.1 s steps. Gemini's Tier 1 allows 10 transcriptions a minute and about 100 a day: on a 429 the tool waits as long as the API asks and retries, while a 429 that asks for more than 90 s (a daily quota) fails at once.
+
+`--align local` does the same with Whisper on this machine: no key and no daily quota, and a flagged line is checked again with the script's words as Whisper's prompt (`--vocab` adds terms). Every take also warns of a line far off the take's seconds per character, and with `--align` of a phrase heard twice.
 
 A failed transcription doesn't lose the take. The voiceover and the timeline are written right after synthesis, a line the check couldn't finish keeps its measured timing, and the command exits 1 with the reason. Run the same command with `--resume`: it redoes only what is missing and doesn't pay again for lines that already succeeded.
 
@@ -76,11 +79,15 @@ A failed transcription doesn't lose the take. The voiceover and the timeline are
 
 Only labels declared in `@speakers` count as speakers. `|嗯？|` is the other speaker's backchannel, voiced only in a Gemini dialogue. A Gemini dialogue goes out as one conversational request per block (at most 2 speakers, library voices). `--join block|all` does the same for narration: the delivery flows across lines, but a line inside a block can't be re-run or beat-snapped on its own.
 
+## Evening out the pace: `bin/vh pace`
+
+Lines synthesized one by one can come out at different speeds. `bin/vh pace <project>` brings the pace of the lines in one take closer, part of the way so that natural variation stays, without synthesizing again. `--comma` and `--stop` set floors for the pauses at punctuation (a shorter silence is lengthened, the voice untouched), and `--relative ±P%` makes the whole take faster or slower. The timeline follows, so captions and picture stay on the words.
+
 ## Captions
 
 `bin/vh captions <project> [zh|en] [zh-max]` writes `captions.zh.srt`, `captions.en.srt`, a two-line `captions.bi.srt`, and `captions.json` for engines. For vertical video pass `11` as `zh-max` (at most 11 Chinese characters per line). With word timings, `captions.json` also holds per-word times, and `captions.<lang>.lines.srt` shows each wrapped line when its first word is spoken. Burn captions into the picture (drawn from `captions.json`, still a pure function of t), or add them as switchable tracks with `bin/vh mux`. When the picture already has captions burned in, `bin/vh mux --subs-off` stops a player from switching a second set on by itself.
 
-A caption shorter than 1.8 s is lengthened into the silence after it, up to 1.8 s, the next caption's start or the end of the picture (`--media-end S`, else the project's `index.html`, `media/final.mp4` or the timeline); its start never moves and nothing overlaps. Burned-in captions that repeat the narration are checked as subtitles: mark them `data-read="subtitle"` and `bin/vh readcheck` holds them to subtitle reading speed instead of the slower on-screen rule.
+A caption shorter than 1.8 s is lengthened into the silence after it, up to 1.8 s, the next caption's start or the end of the picture (`--media-end S`, else the project's `index.html`, `media/final.mp4` or the timeline); its start never moves and nothing overlaps. Lines break between words, never inside one (`audio/capbreaks.json` overrides a break); `--cards` makes one-line captions, cut and timed by the words and never across a sentence end, and `--cps` sets how many Chinese characters a second a caption must allow. A timeline that fails `bin/vh timeline` is refused. `bin/vh check` lists subtitles in the rendered film that are too short to read. Burned-in captions that repeat the narration are checked as subtitles: mark them `data-read="subtitle"` and `bin/vh readcheck` holds them to subtitle reading speed instead of the slower on-screen rule.
 
 ## Music
 
@@ -96,7 +103,7 @@ A caption shorter than 1.8 s is lengthened into the silence after it, up to 1.8 
 
 **Pictures of the music.** Nobody on the agent's side can hear the score, so two flags make it visible. `--roll` writes a piano roll for each part with its loudness, and the mix loudness against the score's `energy`. `--length S|auto` ends the file exactly at S (auto: where the last bar ends) with a fade that starts on a beat, instead of a tail that the mux then has to cut.
 
-Sources, in order: a track you own or licensed (`bin/vh beats` finds its beats, hits, kicks and snares); a local music model you have checked actually runs; code composition. Don't download background music of unknown origin or lift music from a reference video. Songs with vocals come from a service such as Suno; ElevenLabs Music and local song models are reserved interfaces.
+Sources, in order: a track you own or licensed (`bin/vh beats` finds its beats, hits, kicks and snares, and `beats --check` shows whether a grid you built sits on them); a CC-licensed track found with `bin/vh bgm search` (your sound library and Openverse), which `bgm pick` cuts on the last downbeat before the length you need and puts on record with its credit; code composition; or a generated track, `bin/vh music --provider lyria` (Google's Lyria through `GEMINI_API_KEY`: paid per track, held against the budget, on record as AI-generated). Don't download background music of unknown origin or lift music from a reference video. Songs with vocals come from a service such as Suno; ElevenLabs Music and local song models are reserved interfaces.
 
 ## Sound effects
 
@@ -106,7 +113,9 @@ Sources, in order: a track you own or licensed (`bin/vh beats` finds its beats, 
 - build-ups and hits: riser, impact, boom;
 - signals: ding, success, error, toggle.
 
-Pick a transition family that suits the style (paper for hand-drawn and collage, air for calm and documentary, whip for cartoon and fast cuts, swoosh_tonal for sci-fi and UI, tape for retro). Every event of a built-in, apart from the signals, gets its own variant, a step along a walk for that sound through the film, so consecutive events are never the same and never far apart; `"variant": n` pins one. An event can also be shaped to its move: `dur`, `pitch` or `center`, `dir`, `bright`, `tone`, and `pan_from` / `pan_to`. `bin/vh sfx audition <name|all>` plays n variants of a sound in one file, with a line of measurements each and an optional spectrogram, and `bin/vh qa` warns when a sound comes back the same three or more times in a row. A profile mix places the events itself (`events=… lib=…`); `bin/vh sfx place` renders a standalone effects track. Work out `pan` from the picture, `pan = 2·x / width − 1`, scaled by 0.7–0.8. Licensed recordings come first; log their source and license in `NOTES.md`.
+Pick a transition family that suits the style (paper for hand-drawn and collage, air for calm and documentary, whip for cartoon and fast cuts, swoosh_tonal for sci-fi and UI, tape for retro). Every event of a built-in, apart from the signals, gets its own variant, a step along a walk for that sound through the film, so consecutive events are never the same and never far apart; `"variant": n` pins one. An event can also be shaped to its move: `dur`, `pitch` or `center`, `dir`, `bright`, `tone`, and `pan_from` / `pan_to`. `bin/vh sfx audition <name|all>` plays n variants of a sound in one file, with a line of measurements each and an optional spectrogram, and `bin/vh qa` warns when a sound comes back the same three or more times in a row. A profile mix places the events itself (`events=… lib=…`); `bin/vh sfx place` renders a standalone effects track. Work out `pan` from the picture, `pan = 2·x / width − 1`, scaled by 0.7–0.8.
+
+**Recorded effects.** `bin/vh sfx search <query>` looks in your own sound library and in Openverse's CC0 and CC BY effects, each result with its licence class and whether the project's `Assets` policy takes it; `sfx pick` brings one into the project with its credit on the asset ledger. `bin/vh sound add <file|folder> --source NAME` files sounds you own into the library (licence classed, tags from folder and file names), and `sound list` counts them.
 
 For levelling, each event is in a class: **hero** (an impact, a bell: the moment), **detail** (a click, a step), **ambience** (wind, a room) or **signal** (a readout, a tick that carries information). The class comes from the event's `role`, else from whole words in the sound's name. Write `role` when the name misleads: in the hand-drawn film a gust of wind is the gag itself, so it is a detail, not ambience.
 
@@ -149,7 +158,7 @@ bin/vh mix $A/mix.wav profile=cartoon music=$A/music.wav events=$A/events.json l
 
 ## QA
 
-`bin/vh qa <mix> [beats.json] [events.json] [--stems DIR]` runs on the **final** mix and exits 1 on failure:
+`bin/vh qa <mix> [beats.json] [events.json] [--stems DIR]` runs on the **final** mix and exits 1 on failure. It reads the score, so a note's attack isn't counted as a click and a written rest isn't a dropout, and every finding says why:
 - **digital silence**: every channel below −60 dBFS for 20 ms or more, anywhere mid-film;
 - **dropouts**: 0.1 s windows 12 dB below their section's median;
 - **pumping**: dips over 4 dB lasting 60 ms or more (give it `--stems`, or `--voice voiceover.wav`, so the dip designed under narration and the score's own dynamics don't count);
@@ -161,6 +170,8 @@ With `--stems` it also prints the **mix report** (`bin/vh qa mix <stems dir>` pr
 
 The report levels things toward the middle; it can't judge which effect matters, and a low-frequency hit needs a 1–4 kHz layer rather than more gain. A dramatic stop is a held breath: keep a low bed, close the filter, drop the drums, swell into the next hit.
 
+**Where a person should listen.** What only an ear can judge, `bin/vh qa <mix> … --listen N` cuts out as N six-second excerpts for headphones (the weakest line under the music, the loudest hit, the ending …), and `--picture f.png` draws the whole mix as one picture. The film's loudness is checked again on the rendered file by `bin/vh check`.
+
 ## Keys
 
-API keys live only in environment variables: `GEMINI_API_KEY`, `ELEVENLABS_API_KEY`, `DASHSCOPE_API_KEY`, and for generative video for example `FAL_KEY`. Nothing is written to the repo, and `LOCAL.md` lists variable names, never values. When a key is missing, the tool tells you which one it needs.
+API keys live only in environment variables: `GEMINI_API_KEY` (Gemini voices, `--align gemini`, Lyria music and generated pictures), `MINIMAX_TOKEN_PLAN_KEY` or `MINIMAX_API_KEY`, `ELEVENLABS_API_KEY`, `DASHSCOPE_API_KEY`, and for generative video for example `FAL_KEY`. Openverse, the local voice, the score and the built-in effects need none. A paid call (a generated track or picture) also needs a budget in the BRIEF or `LOCAL.md`. Nothing is written to the repo, and `LOCAL.md` lists variable names, never values. When a key is missing, the tool tells you which one it needs.
